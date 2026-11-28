@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Pasaporte">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" href="icono-192.png">
-<title>Pasaporte Médico · prueba</title>
+<title>Pasaporte Médico</title>
 <style>
 :root{--bg:#fbf3f1;--card:#fff;--fg:#3a2230;--fg2:#7d6272;--rose:#d4708a;--rose2:#b9577a;--gold:#c39a5a;--linea:#efd9dd;--mal:#b94a48}
 @media (prefers-color-scheme:dark){:root{--bg:#1f1419;--card:#2b1d25;--fg:#f6e8ee;--fg2:#c9aab8;--rose:#ee9ab2;--rose2:#c9708d;--gold:#e0be86;--linea:#46303c;--mal:#e8786a}}
@@ -30,15 +30,15 @@ button:disabled{opacity:.6}
 <form class="card" id="f" autocomplete="off">
   <div class="orn">✿ ✿ ✿</div>
   <h1>Pasaporte Médico</h1>
-  <p class="sub">Versión de prueba · escribe la clave que te dieron</p>
-  <input id="k" type="password" placeholder="Clave de prueba" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <p class="sub">Escribe tu clave para entrar</p>
+  <input id="k" type="password" placeholder="Clave" autocapitalize="off" autocorrect="off" spellcheck="false" required>
   <button id="b" type="submit">Entrar</button>
   <div class="err" id="e"></div>
 </form>
 <script>
 (function () {
   "use strict";
-  var META = {"s": "vXRa6dTrPuLUoj5WmBswew==", "n": 200000, "v": "94cb3a0629"};
+  var META = {"s": "l4BMY5RNciEnT2D4mUm7sw==", "n": 200000, "v": "b37e5d244d"};
   var GUARDA = 'ppoli-clave';
   var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
   function abrir(k) {
@@ -68,7 +68,7 @@ button:disabled{opacity:.6}
   f.onsubmit = function (ev) {
     ev.preventDefault();
     btn.disabled = true; err.textContent = ''; btn.textContent = 'Abriendo…';
-    abrir(inp.value.trim().toLowerCase()).catch(function (x) {
+    abrir(inp.value.toLowerCase().replace(/[\s-]+/g, '')).catch(function (x) {
       btn.disabled = false; btn.textContent = 'Entrar';
       err.textContent = x && x.message === 'red' ? 'No se pudo descargar. Revisa tu internet.' : 'Clave incorrecta.';
     });
