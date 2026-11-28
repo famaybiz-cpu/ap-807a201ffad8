@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FBF3F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pasaporte">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-192.png">
+<title>Pasaporte Médico · prueba</title>
+<style>
+:root{--bg:#fbf3f1;--card:#fff;--fg:#3a2230;--fg2:#7d6272;--rose:#d4708a;--rose2:#b9577a;--gold:#c39a5a;--linea:#efd9dd;--mal:#b94a48}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1419;--card:#2b1d25;--fg:#f6e8ee;--fg2:#c9aab8;--rose:#ee9ab2;--rose2:#c9708d;--gold:#e0be86;--linea:#46303c;--mal:#e8786a}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--bg);color:var(--fg);font:1rem/1.5 ui-serif,"New York",Georgia,serif}
+.card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--linea);border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 6px 24px rgba(201,103,127,.12)}
+.orn{color:var(--gold);letter-spacing:.5em;font-size:.8rem}
+h1{font-weight:600;font-size:1.6rem;margin:10px 0 2px}
+.sub{color:var(--fg2);font-size:.92rem;margin:0 0 22px}
+input{width:100%;font:inherit;font-size:1.05rem;padding:13px 14px;border:1px solid var(--linea);border-radius:14px;background:var(--bg);color:var(--fg);text-align:center}
+input:focus{outline:2px solid var(--rose);border-color:transparent}
+button{width:100%;margin-top:12px;font:600 1rem ui-serif,Georgia,serif;padding:13px;border:0;border-radius:14px;background:var(--rose2);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.err{color:var(--mal);font-size:.88rem;min-height:1.3em;margin-top:10px}
+</style>
+</head>
+<body>
+<form class="card" id="f" autocomplete="off">
+  <div class="orn">✿ ✿ ✿</div>
+  <h1>Pasaporte Médico</h1>
+  <p class="sub">Versión de prueba · escribe la clave que te dieron</p>
+  <input id="k" type="password" placeholder="Clave de prueba" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <button id="b" type="submit">Entrar</button>
+  <div class="err" id="e"></div>
+</form>
+<script>
+(function () {
+  "use strict";
+  var META = {"s": "vXRa6dTrPuLUoj5WmBswew==", "n": 200000, "v": "94cb3a0629"};
+  var GUARDA = 'ppoli-clave';
+  var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  function abrir(k) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(k), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(META.s), iterations: META.n },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (llave) {
+        return fetch('app.bin?v=' + META.v, { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) throw new Error('red');
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          var u = new Uint8Array(buf);
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, llave, u.slice(12));
+        });
+      })
+      .then(function (plano) {
+        try { localStorage.setItem(GUARDA, k); } catch (e) {}
+        var html = new TextDecoder().decode(plano);
+        document.open(); document.write(html); document.close();
+      });
+  }
+  var f = document.getElementById('f'), inp = document.getElementById('k'),
+      btn = document.getElementById('b'), err = document.getElementById('e');
+  f.onsubmit = function (ev) {
+    ev.preventDefault();
+    btn.disabled = true; err.textContent = ''; btn.textContent = 'Abriendo…';
+    abrir(inp.value.trim().toLowerCase()).catch(function (x) {
+      btn.disabled = false; btn.textContent = 'Entrar';
+      err.textContent = x && x.message === 'red' ? 'No se pudo descargar. Revisa tu internet.' : 'Clave incorrecta.';
+    });
+  };
+  var g = null; try { g = localStorage.getItem(GUARDA); } catch (e) {}
+  if (g) abrir(g).catch(function () { try { localStorage.removeItem(GUARDA); } catch (e) {} });
+})();
+</script>
+</body>
+</html>
